@@ -80,19 +80,19 @@ class RemainingCaptureTests(FixtureTest):
     def test_failed_maser_file_does_not_duplicate_previous_capture(self):
         good = self.capture('1.h5', [100], [BASE_TIME])
         bad = self.directory / '2.h5'; bad.write_text('not HDF5')
-        helper_class = raw.raw_acq.__dict__['check_input'].helper
+        helper_class = raw.raw_acq._CheckInput
         def inspect(helper):
             helper.tau = np.array([2.0]); helper.angles = np.array([0.1])
         with mock.patch.object(helper_class, 'inspect_maser', inspect):
             result = raw.analyse_maser(str(self.directory) + '/', [0, 0, 0])
         self.assertEqual(len(result.fpgatime), 1)
-        raw.raw_acq._latest_acquisition.hdf5.close()
+        raw.raw_acq._latest_instance.hdf5.close()
 
     def test_all_failed_maser_files_raise_without_reusing_previous_load(self):
         self.load_raw('previous.h5', [50])
         folder = self.directory / 'bad'; folder.mkdir()
         (folder/'1.h5').write_text('not HDF5')
-        helper_class = raw.raw_acq.__dict__['check_input'].helper
+        helper_class = raw.raw_acq._CheckInput
         def inspect(helper):
             helper.tau = np.array([2.0]); helper.angles = np.array([0.1])
         with mock.patch.object(helper_class, 'inspect_maser', inspect):
@@ -142,7 +142,7 @@ class RemainingFileTests(FixtureTest):
         (self.directory / '3.lock').write_text('locked')
         (self.directory / '4.h5').mkdir()
         stamp = {str(first): 1, str(second): 2}
-        with mock.patch.object(raw.os.path, 'getctime', side_effect=lambda p: stamp.get(p, 99)):
+        with mock.patch.object(raw.os.path, 'getmtime', side_effect=lambda p: stamp.get(p, 99)):
             self.assertEqual(raw.get_newest_file(str(self.directory)), str(second))
             self.assertEqual(raw.get_second_newest_file(str(self.directory) + '/'), str(first))
             self.assertEqual(raw.get_newest_file(str(self.directory / '*')), str(second))
@@ -211,7 +211,7 @@ assert callable(raw_acq_cli.rad.RawAcq)
         with mock.patch.object(cli.pytz, 'timezone', return_value=pytz.utc), mock.patch.object(cli.rad, 'RawAcq') as loader:
             for args in [['--start-time', '2024-01-01 00:00:00'], ['--end-time', '2024-01-01 00:00:00'], ['--start-time', 'invalid', '--end-time', 'invalid']]:
                 with self.subTest(args=args):
-                    result = CliRunner().invoke(cli.cli, ['plot-summed-spectrum', *args])
+                    result = CliRunner().invoke(cli.cli, ['plot-summed-spectrum', '--raw-acq-dir', str(self.directory), *args])
                     self.assertEqual(result.exit_code, 2, result.output)
             loader.assert_not_called()
 
@@ -252,7 +252,8 @@ assert callable(raw_acq_cli.rad.RawAcq)
 
     def test_main_selects_the_existing_single_crate(self):
         acq = mock.Mock()
-        with mock.patch.object(diagnostics.pytz, 'timezone', return_value=pytz.utc), \
+        with mock.patch.dict(os.environ, {'RAW_ACQ_DIR': str(self.directory)}), \
+             mock.patch.object(diagnostics.pytz, 'timezone', return_value=pytz.utc), \
              mock.patch.object(diagnostics, 'RawAcq', return_value=acq):
             diagnostics.main()
         self.assertEqual([call.args for call in acq.plot_slot_dynamic_spectrum_summary.call_args_list],
@@ -270,7 +271,7 @@ assert callable(raw_acq_cli.rad.RawAcq)
                      mock.patch.object(cli, 'app_password', password), \
                      mock.patch.object(cli, 'send_email') as send:
                     cli.plot_summed_spectrum.callback('', '', False, False, 3, 1, 'gbo', True,
-                                                      str(self.directory), ('recipient@example.invalid',))
+                                                      str(self.directory), str(self.directory), ('recipient@example.invalid',))
                 send.assert_not_called()
 
 
