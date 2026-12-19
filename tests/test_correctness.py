@@ -12,6 +12,7 @@ import types
 import unittest
 from unittest import mock
 
+import click.testing  # before the patch.dict blocks below, which drop modules first imported inside them
 import dateutil.parser
 import h5py
 import numpy as np
