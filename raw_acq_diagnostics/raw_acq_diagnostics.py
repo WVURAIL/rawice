@@ -818,7 +818,7 @@ class RawAcq(object):
                 intensity = intensity[:-num_to_trim,:]
 
             intensity = np.array(
-                np.row_stack(
+                np.vstack(
                     [
                         np.nanmean(subint, axis=0)
                         for subint in np.vsplit(intensity, new_num_times)

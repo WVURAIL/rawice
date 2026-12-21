@@ -131,3 +131,14 @@ def test_custom_plot_filenames_are_accepted(tmp_path):
         0,
         plot_filename="slot-summary",
     )
+
+
+def test_downsample_averages_time_then_frequency_blocks():
+    acquisition = object.__new__(diagnostics.RawAcq)
+    intensity = np.arange(35, dtype=float).reshape(7, 5)
+    intensity[0, 0] = np.nan
+
+    result = acquisition.downsample(intensity, time_factor=3, freq_factor=2)
+
+    # The leftover row and column are dropped; NaN is skipped in the means.
+    np.testing.assert_allclose(result, [[6.75, 7.5], [20.5, 22.5]])
