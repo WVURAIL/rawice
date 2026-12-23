@@ -82,7 +82,8 @@ If you run them again:
 
 - Put the data folder next to the notebook, or change the path in its second or third cell.
 - The three notebooks that compare clocks (24 June at 2000, 12 July and 14 July) were written when `taus` was in seconds. It has been in nanoseconds since December 2022, so remove the `/1e-9`.
-- Between December 2022 and December 2026, `get_allan_deviation` gave values a billion times too large. It also assumed one snapshot a second. Plots from that time need to be made again.
+- Between December 2022 and December 2026, `get_allan_deviation` gave values a billion times too large. Plots made with it in that time need to be made again. The ones saved in these notebooks are from June and July 2022, so they don't have that error.
+- Until December 2026 it also assumed one snapshot a second. The 24 June test at 2000 took about 2000 a second, so the two Allan deviation plots in that notebook have the wrong scale.
 
 ## Who made it
 
