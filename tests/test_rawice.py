@@ -138,3 +138,30 @@ def test_empty_acquisition_has_a_clear_error(tmp_path):
 
     with pytest.raises(ValueError, match="contains no frames"):
         rawice.raw_acq(filename)
+
+
+@pytest.mark.parametrize("step", [1.0, 0.1])
+def test_allan_deviation_of_a_known_clock(step):
+    """A clock whose rate wanders by white noise has a known Allan deviation."""
+    pytest.importorskip("allantools")
+    noise = 1e-10
+    rates = np.random.default_rng(1).normal(0, noise, 20000)
+    clock = object.__new__(rawice.analyse_maser)
+    clock.fpgatime = np.arange(1, rates.size + 1) * step / 2.56e-6
+    clock.taus = np.cumsum(rates) * step / 1e-9
+
+    clock.get_allan_deviation()
+
+    nearest = np.argmin(np.abs(clock.adev_taus - 20 * step))
+    expected = noise / np.sqrt(clock.adev_taus[nearest] / step)
+    assert clock.adevs[nearest] == pytest.approx(expected, rel=0.1)
+
+
+def test_allan_deviation_warns_about_gaps():
+    pytest.importorskip("allantools")
+    clock = object.__new__(rawice.analyse_maser)
+    clock.fpgatime = np.r_[np.arange(500), np.arange(600, 1000)] / 2.56e-6
+    clock.taus = np.random.default_rng(1).normal(0, 1, 900)
+
+    with pytest.warns(UserWarning, match="1 of 899 snapshots"):
+        clock.get_allan_deviation()

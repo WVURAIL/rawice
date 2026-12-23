@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rawice"
+version = "2026.12"
+description = "Read raw ADC snapshots from ICE boards, and measure clocks with them"
+readme = "README.md"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[project.urls]
+Source = "https://github.com/WVURAIL/rawice"
+
+[tool.setuptools]
+py-modules = ["rawice"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }

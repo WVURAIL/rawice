@@ -710,13 +710,22 @@ class analyse_maser:
     def get_allan_deviation(self):
         '''
         
+        Inputs: n/a
+        Outputs: a plot of the overlapping Allan deviation against averaging time (black), and an expected level (green)
         
-
+        This function works out how stable the clock is from its delays. The values are saved as adevs and adev_taus.
+        It treats the snapshots as evenly spaced, and warns if there are gaps between them.
         
         '''
         import allantools as allan 
         taus_from_fpga_counts = self.fpgatime*2.56e-6 #time of every fpga caputure in seconds
-        (taus, adevs, errors, ns) = allan.oadev(self.taus, taus = taus_from_fpga_counts)
+        steps = np.diff(taus_from_fpga_counts)
+        step = np.median(steps) #seconds from one snapshot to the next
+        gaps = np.count_nonzero(np.abs(steps - step) > step/2)
+        if gaps:
+            warnings.warn(f"{gaps} of {len(steps)} snapshots are not {step:.4g} s after the one before, so the Allan deviation is approximate.")
+        #taus is in ns, and the Allan deviation needs seconds
+        (taus, adevs, errors, ns) = allan.oadev(self.taus*1e-9, rate = 1/step, data_type = "phase", taus = taus_from_fpga_counts)
         self.adevs = adevs
         self.adev_taus = taus
         adev_exp = [(1/x)*(2*1e-10)*((3/2)**(1/2)) for x in taus]
