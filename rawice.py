@@ -15,30 +15,6 @@ import warnings
 from scipy.optimize import curve_fit
 
 
-class _LegacyAnalysisFactory:
-    """Bind nested analysis helpers to an acquisition instance.
-
-    Access through an instance (``acq.check_input(...)``) uses that instance.
-    Access through the class (``raw_acq.check_input(...)``), which is used by
-    older notebooks, uses the most recently loaded acquisition.
-    """
-
-    def __init__(self, analysis_class_name):
-        self.analysis_class_name = analysis_class_name
-
-    def __get__(self, instance, owner):
-        def create_analysis(*args, **kwargs):
-            acquisition = instance if instance is not None else owner._latest_instance
-            if acquisition is None:
-                raise RuntimeError(
-                    "Load a raw_acq file before creating an analysis helper."
-                )
-            analysis_class = getattr(owner, self.analysis_class_name)
-            return analysis_class(acquisition, *args, **kwargs)
-
-        return create_analysis
-
-
 def progressbar(it, prefix="", size=60, out=sys.stdout):
     '''
     
@@ -108,17 +84,6 @@ class raw_acq:
         calculate values and assign them to this object.
     
     '''
-    _latest_instance = None
-    _legacy_state_fields = (
-        "timestream",
-        "timestamp",
-        "crate",
-        "slot",
-        "adc_input",
-        "start_time",
-        "end_time",
-    )
-
     def __init__(self, raw_acq_file, diagnostics = False):
         '''
         
@@ -201,20 +166,7 @@ class raw_acq:
         self.start_time = start_time
         self.end_time = end_time
         self.adc_record_ctime = adc_record_ctime
-        self._publish_legacy_class_state()
         print("Loaded raw acq HDF5 file ... \r")
-
-    def _publish_legacy_class_state(self):
-        """Keep historical class-level access pointed at the newest file.
-
-        New code should read data from the acquisition instance. The aliases
-        remain for notebooks that call ``raw_acq(file)`` and then inspect
-        ``raw_acq.timestream`` or call ``raw_acq.check_input(...)``.
-        """
-        acquisition_class = type(self)
-        acquisition_class._latest_instance = self
-        for field in self._legacy_state_fields:
-            setattr(acquisition_class, field, getattr(self, field))
 
     def _input_mask(self, crate_number, slot_number, input_number):
         return (
@@ -609,8 +561,13 @@ class raw_acq:
                 plt.tight_layout()
             plt.show()
 
-    check_input = _LegacyAnalysisFactory("_CheckInput")
-    check_iceboard = _LegacyAnalysisFactory("_CheckIceboard")
+    def check_input(self, input_to_check):
+        """Return the data of one input, given as [crate, slot, input]."""
+        return self._CheckInput(self, input_to_check)
+
+    def check_iceboard(self, crate, slot):
+        """Plot a histogram of each of the 16 inputs of one ICE board."""
+        return self._CheckIceboard(self, crate, slot)
 
             
 class analyse_maser: 
@@ -743,7 +700,7 @@ class analyse_maser:
 def _list_acquisition_files(folder_path):
     """Return regular, unlocked acquisition files in deterministic order.
 
-    Historical notebooks pass both directory names and wildcard patterns.
+    folder_path is a folder, a file, or a pattern with wildcards.
     """
     folder_path = os.fspath(folder_path)
     if glob.has_magic(folder_path):
