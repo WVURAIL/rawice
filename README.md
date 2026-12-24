@@ -66,28 +66,34 @@ python raw_acq_diagnostics/raw_acq_cli.py --help
 
 The notebooks keep the plots they were saved with. The data they read is not in this repository.
 
-| Notebook | What it shows | Old name |
-| --- | --- | --- |
-| [clock-test-2022-06-13](notebooks/clock-test-2022-06-13.ipynb) | A first look at the TM-4 and TM5101 clocks | 6.13.22 ICE Board Clock Analysis |
-| [clock-test-2022-06-24-500fps](notebooks/clock-test-2022-06-24-500fps.ipynb) | The same two clocks, with 500 snapshots a second | 6.24 500 fps |
-| [clock-test-2022-06-24-1000fps](notebooks/clock-test-2022-06-24-1000fps.ipynb) | 1000 snapshots a second | 6.24 1000 fps |
-| [clock-test-2022-06-24-2000fps](notebooks/clock-test-2022-06-24-2000fps.ipynb) | 2000 snapshots a second | 6.24 2000 fps |
-| [clock-test-2022-07-12-1000fps](notebooks/clock-test-2022-07-12-1000fps.ipynb) | Both clocks and the CHIME clock, compared with each other | 7.12 1000 fps |
-| [clock-test-2022-07-14-2000fps](notebooks/clock-test-2022-07-14-2000fps.ipynb) | The same comparison, with 2000 snapshots a second | 7.14 2000 fps |
-| [clock-test-2022-07-20-curve-fit](notebooks/clock-test-2022-07-20-curve-fit.ipynb) | Four clocks, measured by fitting a sine wave to each snapshot | Automation test |
-| [gbo-clock-stability](notebooks/gbo-clock-stability.ipynb) | Delays and Allan deviation of the maser at Green Bank | GPS-Clock-Characterization |
-| [gbo-input-check](notebooks/gbo-input-check.ipynb) | The level, spectrum and histogram of each input at Green Bank | analyse_raw_adc |
+| Notebook | What it shows |
+| --- | --- |
+| [clock-test-2022-06-13](notebooks/clock-test-2022-06-13.ipynb) | The TM-4 and TM5101 clocks over 66 hours, a check of one input, and a histogram of each of the 16 inputs |
+| [clock-test-2022-07-12-1000fps](notebooks/clock-test-2022-07-12-1000fps.ipynb) | The same two clocks and the CHIME clock over 14 hours, compared with each other |
+| [clock-test-2022-07-14-2000fps](notebooks/clock-test-2022-07-14-2000fps.ipynb) | The same comparison, in a second test of 14 hours |
+| [clock-test-2022-07-20-curve-fit](notebooks/clock-test-2022-07-20-curve-fit.ipynb) | Four clocks, measured by fitting a sine wave to each snapshot |
+| [gbo-clock-stability](notebooks/gbo-clock-stability.ipynb) | Delays and Allan deviation of the maser at Green Bank over 72 hours |
 
-If you run them again:
+The numbers before `fps` come from the names of the data folders. The plots saved in those two notebooks have about one snapshot a second.
 
-- Put the data folder next to the notebook, or change the path in its second or third cell.
-- The three notebooks that compare clocks (24 June at 2000, 12 July and 14 July) were written when `taus` was in seconds. It has been in nanoseconds since December 2022, so remove the `/1e-9`.
-- Between December 2022 and December 2026, `get_allan_deviation` gave values a billion times too large. Plots made with it in that time need to be made again. The ones saved in these notebooks are from June and July 2022, so they don't have that error.
-- Until December 2026 it also assumed one snapshot a second. The 24 June test at 2000 took about 2000 a second, so the two Allan deviation plots in that notebook have the wrong scale.
+When you look at the saved plots:
+
+- Some jumps in the delay plots of 13 June and of the maser are not jumps of the clock. For example, the code of that time did not join the delays of one data file to the next.
+- The Allan deviation plots assume one snapshot a second. That is about right for 12 and 14 July. The snapshots of 13 June and of the maser are further apart, so those plots have the wrong scale.
+
+If you run the notebooks again:
+
+- Put the data folder next to the notebook, or change the path in its second or third cell. `gbo-clock-stability` has another path in its last cell with code.
+- The notebooks of 12 and 14 July were written when `taus` was in seconds. It has been in nanoseconds since December 2022, so remove each `/1e-9`, and multiply the delays that go into `allan.oadev` by `1e-9`. Also add `import allantools as allan` to the first cell.
+
+If you have older plots of your own, make the ones from `get_allan_deviation` again:
+
+- Between December 2022 and December 2026 its values were a billion times too large. The Allan deviation plots saved in these notebooks were made before August 2022, so they don't have that error.
+- Until December 2026 it assumed one snapshot a second, so plots made at any other rate have the wrong scale.
 
 ## Who made it
 
-- Pranav Sanghavi started `rawice.py` and made the two Green Bank notebooks.
+- Pranav Sanghavi started `rawice.py` and made the notebook about the maser at Green Bank.
 - Audrey Zinn extended `rawice.py` and made the clock tests in 2022.
 - Bridget Andersen wrote `raw_acq_diagnostics`.
 

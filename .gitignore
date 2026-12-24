@@ -7,5 +7,5 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Files that installing makes
-*.egg-info\/
-build\/
+*.egg-info/
+build/
