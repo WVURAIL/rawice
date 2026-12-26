@@ -1,0 +1,4 @@
+allantools>=2024.6
+-r requirements-diagnostics.txt
+
+pytest>=8.0

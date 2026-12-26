@@ -1,0 +1,11 @@
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Local notebook checkpoints
+.ipynb_checkpoints/
+
+# Files that installing makes
+*.egg-info/
+build/
